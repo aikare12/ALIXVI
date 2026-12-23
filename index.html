@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIXVI | Open World Rwanda</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
+canvas{display:block}
+#brand{position:fixed;top:20px;left:22px;z-index:2}
+#brand h1{margin:0;color:#e8b64e;letter-spacing:5px;font-size:27px}
+#brand p{font-size:10px;letter-spacing:3px;color:#ddd}
+#info{position:fixed;bottom:20px;left:20px;background:#101820cc;padding:14px 18px;border:1px solid #ffffff35;border-radius:8px;font-size:12px;line-height:1.8}
+#status{position:fixed;right:20px;top:20px;background:#101820cc;padding:12px 16px;border-radius:8px;font-size:12px}
+#help{position:fixed;bottom:20px;right:20px;background:#101820cc;padding:12px;border-radius:8px;font-size:11px}
+</style>
+</head>
+<body>
+<div id="brand">
+<h1>ALIXVI</h1>
+<p>OPEN WORLD • RWANDA</p>
+</div>
+<div id="status">LOCATION: KIGALI, RWANDA</div>
+<div id="info">MISSION: Explore Kigali<br>WORLD: RWANDA<br>STATUS: FREE ROAM</div>
+<div id="help">W A S D — MOVE<br>MOUSE — ROTATE CAMERA</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8db5d0);
+scene.fog = new THREE.Fog(0x8db5d0, 100, 380);
+
+const camera = new THREE.PerspectiveCamera(
+65, innerWidth/innerHeight, 0.1, 700
+);
+camera.position.set(0,7,12);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9edff,0x65704b,2));
+
+const sun = new THREE.DirectionalLight(0xffe3b5,3);
+sun.position.set(-60,100,40);
+sun.castShadow=true;
+scene.add(sun);
+
+// Ground
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(600,600),
+new THREE.MeshStandardMaterial({color:0x718b55})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// Roads
+function road(x,z,w,d){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,.08,d),
+new THREE.MeshStandardMaterial({color:0x303438})
+);
+mesh.position.set(x,.04,z);
+mesh.receiveShadow=true;
+scene.add(mesh);
+}
+road(0,.1,600,14);
+road(0,0,14,600);
+road(75,0,10,600);
+road(-75,0,10,600);
+road(0,75,600,10);
+road(0,-75,600,10);
+
+// Road markings
+const lineMat=new THREE.MeshBasicMaterial({color:0xe9dca8});
+for(let i=-280;i<280;i+=12){
+for(const z of [0]){
+const l=new THREE.Mesh(new THREE.BoxGeometry(5,.09,.16),lineMat);
+l.position.set(i,.1,z);
+scene.add(l);
+}
+}
+
+// Buildings
+const colors=[0xb5a99a,0x8b9b9e,0xc5b79f,0x737e82,0xd2c6b3];
+for(let x=-130;x<=130;x+=22){
+for(let z=-130;z<=130;z+=22){
+if(Math.abs(x)<20||Math.abs(z)<20||
+Math.abs(x-75)<12||Math.abs(x+75)<12||
+Math.abs(z-75)<12||Math.abs(z+75)<12) continue;
+const h=10+Math.random()*35;
+const b=new THREE.Mesh(
+new THREE.BoxGeometry(12,h,12),
+new THREE.MeshStandardMaterial({
+color:colors[Math.floor(Math.random()*colors.length)]
+})
+);
+b.position.set(x,h/2,z);
+b.castShadow=true;
+b.receiveShadow=true;
+scene.add(b);
+}
+}
+
+// Trees
+for(let i=0;i<100;i++){
+const x=(Math.random()-.5)*450;
+const z=(Math.random()-.5)*450;
+if(Math.abs(x)<25||Math.abs(z)<25)continue;
+const trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.25,.4,3),
+new THREE.MeshStandardMaterial({color:0x69452b})
+);
+trunk.position.set(x,1.5,z);
+scene.add(trunk);
+const leaves=new THREE.Mesh(
+new THREE.SphereGeometry(2.2,8,7),
+new THREE.MeshStandardMaterial({color:0x315d38})
+);
+leaves.position.set(x,4,z);
+scene.add(leaves);
+}
+
+// Player
+const player=new THREE.Group();
+const body=new THREE.Mesh(
+new THREE.CapsuleGeometry(.55,1.1,4,8),
+new THREE.MeshStandardMaterial({color:0x253b58})
+);
+body.position.y=1.25;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.4,16,16),
+new THREE.MeshStandardMaterial({color:0x9a6346})
+);
+head.position.y=2.3;
+player.add(head);
+player.position.set(0,0,0);
+scene.add(player);
+
+// Controls
+const keys={};
+let angle=0;
+let cameraAngle=0;
+let dragging=false;
+let lastX=0;
+
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+dragging=true;lastX=e.clientX;
+});
+addEventListener("pointerup",()=>dragging=false);
+addEventListener("pointermove",e=>{
+if(dragging){
+cameraAngle-=(e.clientX-lastX)*.006;
+lastX=e.clientX;
+}
+});
+
+const clock=new THREE.Clock();
+const offset=new THREE.Vector3();
+
+function animate(){
+requestAnimationFrame(animate);
+const delta=Math.min(clock.getDelta(),.04);
+
+let forward=0,side=0;
+if(keys.w||keys.arrowup)forward=1;
+if(keys.s||keys.arrowdown)forward=-1;
+if(keys.a||keys.arrowleft)side=-1;
+if(keys.d||keys.arrowright)side=1;
+
+const direction=new THREE.Vector3(side,0,-forward);
+if(direction.length()>0){
+direction.normalize();
+direction.applyAxisAngle(new THREE.Vector3(0,1,0),cameraAngle);
+player.position.addScaledVector(direction,12*delta);
+player.rotation.y=Math.atan2(-direction.x,-direction.z);
+}
+
+player.position.x=THREE.MathUtils.clamp(player.position.x,-280,280);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-280,280);
+
+offset.set(
+Math.sin(cameraAngle)*11,
+6,
+Math.cos(cameraAngle)*11
+);
+camera.position.copy(player.position).add(offset);
+camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
