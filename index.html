@@ -3,28 +3,74 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ALIXVI | Open World Rwanda</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
+body{margin:0;overflow:hidden;background:#17232a;color:white;font-family:Arial}
 canvas{display:block}
-#brand{position:fixed;top:20px;left:22px;z-index:2}
+#brand{position:fixed;top:18px;left:20px;pointer-events:none}
 #brand h1{margin:0;color:#e8b64e;letter-spacing:5px;font-size:27px}
-#brand p{font-size:10px;letter-spacing:3px;color:#ddd}
-#info{position:fixed;bottom:20px;left:20px;background:#101820cc;padding:14px 18px;border:1px solid #ffffff35;border-radius:8px;font-size:12px;line-height:1.8}
-#status{position:fixed;right:20px;top:20px;background:#101820cc;padding:12px 16px;border-radius:8px;font-size:12px}
-#help{position:fixed;bottom:20px;right:20px;background:#101820cc;padding:12px;border-radius:8px;font-size:11px}
+#brand p{font-size:10px;letter-spacing:3px}
+#status{position:fixed;top:18px;right:18px;background:#111c;padding:12px;border-radius:8px;font-size:11px}
+#info{position:fixed;bottom:20px;left:20px;background:#111d;padding:13px;border-radius:8px;font-size:12px;line-height:1.8}
+#help{position:fixed;bottom:20px;right:20px;background:#111d;padding:13px;border-radius:8px;font-size:11px;line-height:1.8}
+#mobile{display:none;position:fixed;bottom:22px;left:18px;right:18px;justify-content:space-between;align-items:end;pointer-events:none}
+.pad,.actions{display:grid;gap:6px;pointer-events:auto}
+.pad{grid-template-columns:repeat(3,45px);grid-template-rows:repeat(2,45px)}
+.actions{grid-template-columns:repeat(2,55px)}
+.ctrl{border:1px solid #ffffff65;background:#15212dcc;color:white;border-radius:10px;font-size:17px;touch-action:none}
+.ctrl:active{background:#b88936}
+#view{position:fixed;right:18px;top:75px;padding:11px 15px;background:#111d;color:white;border:1px solid #ffffff55;border-radius:8px}
+@media(max-width:700px){
+#mobile{display:flex}
+#help{display:none}
+#info{bottom:145px;font-size:10px}
+#brand h1{font-size:21px}
+#status{font-size:9px}
+}
 </style>
 </head>
+
 <body>
 <div id="brand">
 <h1>ALIXVI</h1>
 <p>OPEN WORLD • RWANDA</p>
 </div>
+
 <div id="status">LOCATION: KIGALI, RWANDA</div>
-<div id="info">MISSION: Explore Kigali<br>WORLD: RWANDA<br>STATUS: FREE ROAM</div>
-<div id="help">W A S D — MOVE<br>MOUSE — ROTATE CAMERA</div>
+<button id="view">FIRST PERSON</button>
+
+<div id="info">
+MISSION: Explore Kigali<br>
+WORLD: RWANDA<br>
+STATUS: FREE ROAM<br>
+SPEED: WALK
+</div>
+
+<div id="help">
+W A S D — MOVE<br>
+SHIFT — RUN<br>
+SPACE — JUMP<br>
+V — CHANGE CAMERA<br>
+MOUSE — ROTATE CAMERA
+</div>
+
+<div id="mobile">
+<div class="pad">
+<button class="ctrl" data-key="q">↖</button>
+<button class="ctrl" data-key="w">↑</button>
+<button class="ctrl" data-key="e">↗</button>
+<button class="ctrl" data-key="a">←</button>
+<button class="ctrl" data-key="s">↓</button>
+<button class="ctrl" data-key="d">→</button>
+</div>
+<div class="actions">
+<button class="ctrl" data-key="shift">RUN</button>
+<button class="ctrl" data-key="space">JUMP</button>
+</div>
+</div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
@@ -33,76 +79,74 @@ canvas{display:block}
 <script type="module">
 import * as THREE from "three";
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8db5d0);
-scene.fog = new THREE.Fog(0x8db5d0, 100, 380);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91b9d2);
+scene.fog=new THREE.Fog(0x91b9d2,100,450);
 
-const camera = new THREE.PerspectiveCamera(
-65, innerWidth/innerHeight, 0.1, 700
+const camera=new THREE.PerspectiveCamera(
+70,innerWidth/innerHeight,.1,800
 );
-camera.position.set(0,7,12);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9edff,0x65704b,2));
+scene.add(new THREE.HemisphereLight(0xddeeff,0x65704b,2));
 
-const sun = new THREE.DirectionalLight(0xffe3b5,3);
-sun.position.set(-60,100,40);
+const sun=new THREE.DirectionalLight(0xffe4bd,2.5);
+sun.position.set(-70,110,50);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
 // Ground
-const ground = new THREE.Mesh(
-new THREE.PlaneGeometry(600,600),
-new THREE.MeshStandardMaterial({color:0x718b55})
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(650,650),
+new THREE.MeshStandardMaterial({color:0x758b59})
 );
 ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
 // Roads
+const roadMat=new THREE.MeshStandardMaterial({color:0x292e32});
 function road(x,z,w,d){
-const mesh=new THREE.Mesh(
-new THREE.BoxGeometry(w,.08,d),
-new THREE.MeshStandardMaterial({color:0x303438})
-);
-mesh.position.set(x,.04,z);
-mesh.receiveShadow=true;
-scene.add(mesh);
+const r=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),roadMat);
+r.position.set(x,.05,z);
+scene.add(r);
 }
-road(0,.1,600,14);
-road(0,0,14,600);
-road(75,0,10,600);
-road(-75,0,10,600);
-road(0,75,600,10);
-road(0,-75,600,10);
+road(0,0,650,15);
+road(0,0,15,650);
+road(75,0,10,650);
+road(-75,0,10,650);
+road(0,75,650,10);
+road(0,-75,650,10);
 
 // Road markings
-const lineMat=new THREE.MeshBasicMaterial({color:0xe9dca8});
-for(let i=-280;i<280;i+=12){
-for(const z of [0]){
-const l=new THREE.Mesh(new THREE.BoxGeometry(5,.09,.16),lineMat);
-l.position.set(i,.1,z);
+const lineMat=new THREE.MeshBasicMaterial({color:0xf2dfaa});
+for(let i=-300;i<300;i+=12){
+const l=new THREE.Mesh(
+new THREE.BoxGeometry(5,.12,.18),lineMat);
+l.position.set(i,.12,0);
 scene.add(l);
-}
 }
 
 // Buildings
-const colors=[0xb5a99a,0x8b9b9e,0xc5b79f,0x737e82,0xd2c6b3];
-for(let x=-130;x<=130;x+=22){
-for(let z=-130;z<=130;z+=22){
+const colors=[0xb6a99a,0x89999e,0xc6b99f,0x737e82,0xd1c6b3];
+
+for(let x=-140;x<=140;x+=23){
+for(let z=-140;z<=140;z+=23){
 if(Math.abs(x)<20||Math.abs(z)<20||
 Math.abs(x-75)<12||Math.abs(x+75)<12||
-Math.abs(z-75)<12||Math.abs(z+75)<12) continue;
-const h=10+Math.random()*35;
+Math.abs(z-75)<12||Math.abs(z+75)<12)continue;
+
+const h=12+Math.random()*35;
 const b=new THREE.Mesh(
-new THREE.BoxGeometry(12,h,12),
+new THREE.BoxGeometry(13,h,13),
 new THREE.MeshStandardMaterial({
 color:colors[Math.floor(Math.random()*colors.length)]
 })
@@ -111,22 +155,38 @@ b.position.set(x,h/2,z);
 b.castShadow=true;
 b.receiveShadow=true;
 scene.add(b);
+
+// Windows
+const windowsMat=new THREE.MeshStandardMaterial({
+color:0x9bc6d6,metalness:.3,roughness:.35
+});
+for(let y=4;y<h-2;y+=5){
+for(let side of [-1,1]){
+const win=new THREE.Mesh(
+new THREE.BoxGeometry(2,2,.08),windowsMat
+);
+win.position.set(x+side*3,y,z+6.55);
+scene.add(win);
+}
+}
 }
 }
 
 // Trees
-for(let i=0;i<100;i++){
-const x=(Math.random()-.5)*450;
-const z=(Math.random()-.5)*450;
+for(let i=0;i<130;i++){
+const x=(Math.random()-.5)*500;
+const z=(Math.random()-.5)*500;
 if(Math.abs(x)<25||Math.abs(z)<25)continue;
+
 const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.25,.4,3),
-new THREE.MeshStandardMaterial({color:0x69452b})
+new THREE.CylinderGeometry(.2,.35,3),
+new THREE.MeshStandardMaterial({color:0x68452c})
 );
 trunk.position.set(x,1.5,z);
 scene.add(trunk);
+
 const leaves=new THREE.Mesh(
-new THREE.SphereGeometry(2.2,8,7),
+new THREE.SphereGeometry(2.2,9,8),
 new THREE.MeshStandardMaterial({color:0x315d38})
 );
 leaves.position.set(x,4,z);
@@ -135,78 +195,198 @@ scene.add(leaves);
 
 // Player
 const player=new THREE.Group();
+
 const body=new THREE.Mesh(
-new THREE.CapsuleGeometry(.55,1.1,4,8),
-new THREE.MeshStandardMaterial({color:0x253b58})
+new THREE.CapsuleGeometry(.48,.9,4,8),
+new THREE.MeshStandardMaterial({color:0x253c61})
 );
-body.position.y=1.25;
+body.position.y=1.2;
 body.castShadow=true;
 player.add(body);
 
 const head=new THREE.Mesh(
-new THREE.SphereGeometry(.4,16,16),
+new THREE.SphereGeometry(.38,16,16),
 new THREE.MeshStandardMaterial({color:0x9a6346})
 );
-head.position.y=2.3;
+head.position.y=2.2;
 player.add(head);
+
+const legs=new THREE.Group();
+for(const x of [-.22,.22]){
+const leg=new THREE.Mesh(
+new THREE.CapsuleGeometry(.16,.65,3,6),
+new THREE.MeshStandardMaterial({color:0x20242d})
+);
+leg.position.set(x,.35,0);
+legs.add(leg);
+}
+player.add(legs);
+
 player.position.set(0,0,0);
 scene.add(player);
 
 // Controls
 const keys={};
-let angle=0;
-let cameraAngle=0;
-let dragging=false;
-let lastX=0;
+let yaw=0;
+let pitch=-.12;
+let firstPerson=false;
+let velocityY=0;
+let grounded=true;
 
-addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
-addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+if(e.key.toLowerCase()==="v")toggleCamera();
+if(e.code==="Space")e.preventDefault();
+});
+
+addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(btn=>{
+const key=btn.dataset.key;
+btn.addEventListener("pointerdown",e=>{
+e.preventDefault();
+keys[key]=true;
+});
+btn.addEventListener("pointerup",()=>keys[key]=false);
+btn.addEventListener("pointerleave",()=>keys[key]=false);
+btn.addEventListener("pointercancel",()=>keys[key]=false);
+});
+
+// Mouse camera rotation
+let dragging=false,lastX=0,lastY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
-dragging=true;lastX=e.clientX;
-});
-addEventListener("pointerup",()=>dragging=false);
-addEventListener("pointermove",e=>{
-if(dragging){
-cameraAngle-=(e.clientX-lastX)*.006;
+if(e.pointerType==="mouse"){
+dragging=true;
 lastX=e.clientX;
+lastY=e.clientY;
 }
 });
 
+addEventListener("pointerup",()=>dragging=false);
+
+addEventListener("pointermove",e=>{
+if(!dragging)return;
+yaw-=(e.clientX-lastX)*.006;
+pitch-=(e.clientY-lastY)*.004;
+pitch=THREE.MathUtils.clamp(pitch,-.65,.35);
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+// Mobile camera rotation
+let touchCamera=null;
+renderer.domElement.addEventListener("touchstart",e=>{
+if(e.touches.length===1){
+touchCamera={x:e.touches[0].clientX,y:e.touches[0].clientY};
+}
+},{passive:true});
+
+renderer.domElement.addEventListener("touchmove",e=>{
+if(!touchCamera||e.touches.length!==1)return;
+const t=e.touches[0];
+yaw-=(t.clientX-touchCamera.x)*.006;
+pitch=THREE.MathUtils.clamp(
+pitch-(t.clientY-touchCamera.y)*.004,-.65,.35
+);
+touchCamera={x:t.clientX,y:t.clientY};
+},{passive:true});
+
+renderer.domElement.addEventListener("touchend",()=>touchCamera=null);
+
+// Camera mode
+const viewButton=document.getElementById("view");
+function toggleCamera(){
+firstPerson=!firstPerson;
+viewButton.textContent=firstPerson?"THIRD PERSON":"FIRST PERSON";
+player.visible=!firstPerson;
+}
+viewButton.addEventListener("click",toggleCamera);
+
 const clock=new THREE.Clock();
-const offset=new THREE.Vector3();
+const moveDir=new THREE.Vector3();
 
 function animate(){
 requestAnimationFrame(animate);
-const delta=Math.min(clock.getDelta(),.04);
+const dt=Math.min(clock.getDelta(),.04);
 
 let forward=0,side=0;
-if(keys.w||keys.arrowup)forward=1;
-if(keys.s||keys.arrowdown)forward=-1;
-if(keys.a||keys.arrowleft)side=-1;
-if(keys.d||keys.arrowright)side=1;
+if(keys.w||keys.arrowup)forward++;
+if(keys.s||keys.arrowdown)forward--;
+if(keys.a||keys.arrowleft)side--;
+if(keys.d||keys.arrowright)side++;
 
-const direction=new THREE.Vector3(side,0,-forward);
-if(direction.length()>0){
-direction.normalize();
-direction.applyAxisAngle(new THREE.Vector3(0,1,0),cameraAngle);
-player.position.addScaledVector(direction,12*delta);
-player.rotation.y=Math.atan2(-direction.x,-direction.z);
+const moving=forward!==0||side!==0;
+const running=!!keys.shift;
+const speed=running?19:9;
+
+moveDir.set(side,0,-forward);
+if(moveDir.length()>0){
+moveDir.normalize();
+moveDir.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+player.position.addScaledVector(moveDir,speed*dt);
+player.rotation.y=Math.atan2(-moveDir.x,-moveDir.z);
 }
 
-player.position.x=THREE.MathUtils.clamp(player.position.x,-280,280);
-player.position.z=THREE.MathUtils.clamp(player.position.z,-280,280);
+// Jump and gravity
+if(keys.space&&grounded){
+velocityY=9;
+grounded=false;
+keys.space=false;
+}
+velocityY-=22*dt;
+player.position.y+=velocityY*dt;
+if(player.position.y<0){
+player.position.y=0;
+velocityY=0;
+grounded=true;
+}
 
-offset.set(
-Math.sin(cameraAngle)*11,
-6,
-Math.cos(cameraAngle)*11
+player.position.x=THREE.MathUtils.clamp(player.position.x,-310,310);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-310,310);
+
+// Walking animation
+if(moving&&grounded){
+legs.children[0].rotation.x=Math.sin(clock.elapsedTime*10)*.6;
+legs.children[1].rotation.x=-Math.sin(clock.elapsedTime*10)*.6;
+}else{
+legs.children.forEach(l=>l.rotation.x=0);
+}
+
+// Camera
+const target=new THREE.Vector3(
+player.position.x,
+player.position.y+(firstPerson?2.05:2),
+player.position.z
 );
-camera.position.copy(player.position).add(offset);
-camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+
+if(firstPerson){
+camera.position.copy(target);
+camera.rotation.order="YXZ";
+camera.rotation.set(pitch,yaw,0);
+}else{
+const distance=9;
+const height=4.5;
+camera.position.set(
+player.position.x+Math.sin(yaw)*distance,
+player.position.y+height,
+player.position.z+Math.cos(yaw)*distance
+);
+camera.lookAt(target);
+}
+
+document.getElementById("info").innerHTML=
+`MISSION: Explore Kigali<br>
+WORLD: RWANDA<br>
+STATUS: FREE ROAM<br>
+SPEED: ${running&&moving?"RUNNING":moving?"WALK":"STOPPED"}`;
 
 renderer.render(scene,camera);
 }
+
+camera.position.set(0,5,10);
 animate();
 
 addEventListener("resize",()=>{
