@@ -4,81 +4,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ALIXVI | Open World Rwanda</title>
+<title>ALIXVI - Rwanda Open World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#111820;color:white;font-family:Arial}
+body{margin:0;overflow:hidden;background:#17232a;color:white;font-family:Arial}
 canvas{display:block}
 #brand{position:fixed;top:18px;left:20px;pointer-events:none}
-#brand h1{margin:0;color:#e8b64e;letter-spacing:5px;font-size:27px}
-#brand p{font-size:10px;letter-spacing:3px;margin-top:5px}
-#status{position:fixed;top:18px;right:18px;background:#101820dd;padding:12px;border-radius:7px;font-size:11px}
-#info{position:fixed;bottom:18px;left:18px;background:#101820dd;padding:14px;border-radius:9px;font-size:12px;line-height:1.8;min-width:155px}
-#help{position:fixed;bottom:18px;right:18px;background:#101820dd;padding:12px;border-radius:8px;font-size:11px;line-height:1.8}
-#view,#enter{position:fixed;right:18px;top:72px;padding:11px 14px;background:#17232c;color:white;border:1px solid #ffffff55;border-radius:7px}
-#enter{top:125px;background:#a7772d;border:0;font-weight:bold}
-#speedBox{display:none;position:fixed;right:18px;bottom:120px;background:#101820eF;border:1px solid #e8b64e;padding:13px;border-radius:10px;text-align:center;min-width:115px}
-#speed{font-size:30px;color:#e8b64e;font-weight:bold}
-#gear{font-size:12px;margin-top:4px}
-#mobile{display:none;position:fixed;bottom:18px;left:12px;right:12px;justify-content:space-between;align-items:end;pointer-events:none}
+#brand h1{margin:0;color:#e8b64e;letter-spacing:5px}
+#brand p{font-size:10px;letter-spacing:3px}
+#status,#info,#help,#speedBox{
+position:fixed;background:#101820e8;padding:12px;
+border-radius:8px;font-size:11px;line-height:1.8
+}
+#status{top:18px;right:18px}
+#info{bottom:18px;left:18px}
+#help{bottom:18px;right:18px}
+#speedBox{display:none;right:18px;bottom:125px;text-align:center}
+#speed{font-size:30px;color:#e8b64e}
+button{cursor:pointer;color:white;background:#182b38;border:1px solid #ffffff55;border-radius:7px;padding:11px}
+#view,#enter{position:fixed;right:18px;top:70px}
+#enter{top:120px;background:#956c29}
+#traffic{position:fixed;top:75px;left:20px;background:#101820cc;padding:8px;border-radius:6px;font-size:10px}
+#mobile{display:none;position:fixed;bottom:15px;left:12px;right:12px;justify-content:space-between;pointer-events:none}
 .pad,.actions{display:grid;gap:5px;pointer-events:auto}
-.pad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px)}
+.pad{grid-template-columns:repeat(3,42px)}
 .actions{grid-template-columns:repeat(2,55px)}
-.ctrl{border:1px solid #ffffff65;background:#17232ddd;color:white;border-radius:9px;font-size:13px;font-weight:bold;touch-action:none}
-.ctrl:active{background:#b88936}
+.ctrl{touch-action:none}
 @media(max-width:700px){
 #mobile{display:flex}
 #help{display:none}
-#info{bottom:135px;font-size:10px}
-#speedBox{bottom:135px;right:12px}
+#info{bottom:130px}
 #brand h1{font-size:21px}
-#status{font-size:9px}
-#view,#enter{right:12px}
 }
 </style>
 </head>
 <body>
-
-<div id="brand">
-<h1>ALIXVI</h1>
-<p>OPEN WORLD • RWANDA</p>
-</div>
-
-<div id="status">LOCATION: KIGALI, RWANDA</div>
+<div id="brand"><h1>ALIXVI</h1><p>OPEN WORLD • RWANDA</p></div>
+<div id="status">KIGALI • RWANDA</div>
+<div id="traffic">TRAFFIC: ACTIVE</div>
 <button id="view">FIRST PERSON</button>
 <button id="enter">ENTER VEHICLE [E]</button>
-
-<div id="info">
-MISSION: Explore Kigali<br>
-WORLD: RWANDA<br>
-MODE: ON FOOT
-</div>
-
-<div id="speedBox">
-<div id="speed">0</div>
-<div id="gear">KM/H • PARK</div>
-</div>
-
-<div id="help">
-W A S D — MOVE / DRIVE<br>
-SHIFT — RUN / BOOST<br>
-E — ENTER / EXIT CAR<br>
-V — CAMERA MODE<br>
-MOUSE — ROTATE CAMERA
-</div>
-
+<div id="info">MISSION: Explore Kigali<br>MODE: ON FOOT</div>
+<div id="speedBox"><div id="speed">0</div>KM/H</div>
+<div id="help">WASD MOVE / DRIVE<br>SHIFT RUN<br>E ENTER / EXIT<br>V CAMERA</div>
 <div id="mobile">
 <div class="pad">
-<button class="ctrl" data-key="q">↖</button>
 <button class="ctrl" data-key="w">↑</button>
-<button class="ctrl" data-key="e">↗</button>
 <button class="ctrl" data-key="a">←</button>
 <button class="ctrl" data-key="s">↓</button>
 <button class="ctrl" data-key="d">→</button>
 </div>
 <div class="actions">
-<button class="ctrl" data-key="shift">BOOST</button>
-<button class="ctrl" id="mobileEnter">ENTER / EXIT</button>
+<button class="ctrl" data-key="shift">RUN</button>
+<button id="mobileEnter" class="ctrl">ENTER</button>
 </div>
 </div>
 
@@ -93,43 +71,31 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91b9d2);
 scene.fog=new THREE.Fog(0x91b9d2,100,450);
 
-const camera=new THREE.PerspectiveCamera(
-70,innerWidth/innerHeight,.1,800
-);
-
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,800);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xddeeff,0x65704b,2));
-
 const sun=new THREE.DirectionalLight(0xffe4bd,2.5);
 sun.position.set(-70,110,50);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-// GROUND
+// WORLD
 const ground=new THREE.Mesh(
 new THREE.PlaneGeometry(650,650),
 new THREE.MeshStandardMaterial({color:0x758b59})
 );
 ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
 scene.add(ground);
 
-// ROADS
 const roadMat=new THREE.MeshStandardMaterial({color:0x292e32});
 function road(x,z,w,d){
-const r=new THREE.Mesh(
-new THREE.BoxGeometry(w,.1,d),roadMat
-);
-r.position.set(x,.05,z);
-scene.add(r);
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),roadMat);
+m.position.set(x,.05,z);scene.add(m);
 }
 road(0,0,650,15);
 road(0,0,15,650);
@@ -138,24 +104,22 @@ road(-75,0,10,650);
 road(0,75,650,10);
 road(0,-75,650,10);
 
-const lineMat=new THREE.MeshBasicMaterial({color:0xf2dfaa});
+// Road markings
+const marking=new THREE.MeshBasicMaterial({color:0xf2dfaa});
 for(let i=-300;i<300;i+=12){
-const l=new THREE.Mesh(
-new THREE.BoxGeometry(5,.12,.18),lineMat
-);
-l.position.set(i,.12,0);
-scene.add(l);
+for(const z of [0,75,-75]){
+const m=new THREE.Mesh(new THREE.BoxGeometry(5,.12,.15),marking);
+m.position.set(i,.12,z);scene.add(m);
+}
 }
 
 // BUILDINGS
 const colors=[0xb6a99a,0x89999e,0xc6b99f,0x737e82,0xd1c6b3];
-
 for(let x=-140;x<=140;x+=23){
 for(let z=-140;z<=140;z+=23){
 if(Math.abs(x)<20||Math.abs(z)<20||
 Math.abs(x-75)<12||Math.abs(x+75)<12||
 Math.abs(z-75)<12||Math.abs(z+75)<12)continue;
-
 const h=12+Math.random()*35;
 const b=new THREE.Mesh(
 new THREE.BoxGeometry(13,h,13),
@@ -163,336 +127,271 @@ new THREE.MeshStandardMaterial({
 color:colors[Math.floor(Math.random()*colors.length)]
 })
 );
-b.position.set(x,h/2,z);
-b.castShadow=true;
-b.receiveShadow=true;
-scene.add(b);
+b.position.set(x,h/2,z);scene.add(b);
 }
 }
 
 // TREES
-for(let i=0;i<130;i++){
-const x=(Math.random()-.5)*500;
-const z=(Math.random()-.5)*500;
+for(let i=0;i<100;i++){
+const x=(Math.random()-.5)*500,z=(Math.random()-.5)*500;
 if(Math.abs(x)<25||Math.abs(z)<25)continue;
-
 const trunk=new THREE.Mesh(
 new THREE.CylinderGeometry(.2,.35,3),
 new THREE.MeshStandardMaterial({color:0x68452c})
 );
-trunk.position.set(x,1.5,z);
-scene.add(trunk);
-
+trunk.position.set(x,1.5,z);scene.add(trunk);
 const leaves=new THREE.Mesh(
-new THREE.SphereGeometry(2.2,9,8),
+new THREE.SphereGeometry(2.2,8,8),
 new THREE.MeshStandardMaterial({color:0x315d38})
 );
-leaves.position.set(x,4,z);
-scene.add(leaves);
+leaves.position.set(x,4,z);scene.add(leaves);
 }
 
 // PLAYER
 const player=new THREE.Group();
-
 const body=new THREE.Mesh(
 new THREE.CapsuleGeometry(.48,.9,4,8),
 new THREE.MeshStandardMaterial({color:0x253c61})
 );
-body.position.y=1.2;
-body.castShadow=true;
-player.add(body);
-
+body.position.y=1.2;player.add(body);
 const head=new THREE.Mesh(
 new THREE.SphereGeometry(.38,16,16),
 new THREE.MeshStandardMaterial({color:0x9a6346})
 );
-head.position.y=2.2;
-player.add(head);
+head.position.y=2.2;player.add(head);
+player.position.set(0,0,5);scene.add(player);
 
-const legs=new THREE.Group();
-for(const x of [-.22,.22]){
-const leg=new THREE.Mesh(
-new THREE.CapsuleGeometry(.16,.65,3,6),
-new THREE.MeshStandardMaterial({color:0x20242d})
-);
-leg.position.set(x,.35,0);
-legs.add(leg);
+// PLAYER VEHICLE
+function createCar(color=0x173b62){
+const g=new THREE.Group();
+const mat=new THREE.MeshStandardMaterial({color,metalness:.2,roughness:.5});
+function box(w,h,d,c,x,y,z){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+new THREE.MeshStandardMaterial({color:c,metalness:.15}));
+m.position.set(x,y,z);g.add(m);return m;
 }
-player.add(legs);
-player.position.set(0,0,5);
-scene.add(player);
-
-// VEHICLE CREATION
-const car=new THREE.Group();
+box(2.5,.75,4.7,color,0,.85,0);
+box(2.2,.8,2.5,0x233c50,0,1.55,-.2);
+box(2.05,.55,1,0x75a9bb,0,1.6,.95);
+box(2.05,.55,1,0x75a9bb,0,1.6,-1.3);
 const wheels=[];
+for(const x of [-1.25,1.25])for(const z of [-1.5,1.5]){
+const w=new THREE.Mesh(
+new THREE.CylinderGeometry(.43,.43,.28,16),
+new THREE.MeshStandardMaterial({color:0x151515})
+);
+w.rotation.z=Math.PI/2;w.position.set(x,.48,z);
+g.add(w);wheels.push(w);
+}
+return {group:g,wheels};
+}
+const own=createCar();
+const car=own.group;
+car.position.set(5,0,0);scene.add(car);
 
-function makeBox(parent,w,h,d,color,x,y,z){
-const mesh=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),
+// TRAFFIC VEHICLES
+const traffic=[];
+const trafficColors=[0xffffff,0xd12e28,0x232a35,0xe1bd54,0x3981a0];
+
+function createTrafficCar(color){
+const c=createCar(color);
+const g=c.group;
+g.scale.set(.85,.85,.85);
+return {group:g,wheels:c.wheels};
+}
+
+// Routes on Kigali roads
+const routes=[
+{axis:"x",lane:-3.8,dir:1,start:-240},
+{axis:"x",lane:3.8,dir:-1,start:240},
+{axis:"z",lane:3.8,dir:1,start:-240},
+{axis:"z",lane:-3.8,dir:-1,start:240},
+{axis:"x",lane:-3.8,dir:1,start:-120},
+{axis:"z",lane:-3.8,dir:-1,start:120}
+];
+
+routes.forEach((route,i)=>{
+for(let j=0;j<3;j++){
+const vehicle=createTrafficCar(trafficColors[(i+j)%trafficColors.length]);
+const pos=route.start+j*75*route.dir;
+if(route.axis==="x"){
+vehicle.group.position.set(pos,0,route.lane);
+vehicle.group.rotation.y=route.dir===1?-Math.PI/2:Math.PI/2;
+}else{
+vehicle.group.position.set(route.lane,0,pos);
+vehicle.group.rotation.y=route.dir===1?0:Math.PI;
+}
+scene.add(vehicle.group);
+traffic.push({...vehicle,route,speed:9+Math.random()*5});
+}
+});
+
+// TRAFFIC LIGHTS
+const lights=[];
+function makeLight(x,z){
+const pole=new THREE.Mesh(
+new THREE.BoxGeometry(.25,5,.25),
+new THREE.MeshStandardMaterial({color:0x333333})
+);
+pole.position.set(x,2.5,z);scene.add(pole);
+const lamp=new THREE.Mesh(
+new THREE.SphereGeometry(.38,12,12),
 new THREE.MeshStandardMaterial({
-color,roughness:.55,metalness:.15
+color:0x16cc50,emissive:0x16cc50,emissiveIntensity:1
 })
 );
-mesh.position.set(x,y,z);
-mesh.castShadow=true;
-mesh.receiveShadow=true;
-parent.add(mesh);
-return mesh;
+lamp.position.set(x,5.2,z);scene.add(lamp);
+lights.push(lamp);
 }
+makeLight(10,10);
+makeLight(-10,-10);
+makeLight(65,10);
+makeLight(-65,-10);
 
-// SUV BODY
-makeBox(car,2.5,.75,4.7,0x142c4b,0,.85,0);
-makeBox(car,2.25,.8,2.5,0x193b60,0,1.55,-.25);
-
-// Windows
-const glassMat=new THREE.MeshStandardMaterial({
-color:0x6b9eaf,metalness:.35,roughness:.2
-});
-makeBox(car,2.05,.55,1.05,0x6b9eaf,0,1.58,.95);
-makeBox(car,2.05,.55,1.05,0x6b9eaf,0,1.58,-1.35);
-
-// Front bumper
-makeBox(car,2.55,.22,.15,0x171a20,0,.55,-2.37);
-
-// Wheels
-const tireMat=new THREE.MeshStandardMaterial({
-color:0x151515,roughness:.9
-});
-for(const x of [-1.25,1.25]){
-for(const z of [-1.5,1.5]){
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(.43,.43,.28,20),
-tireMat
-);
-wheel.rotation.z=Math.PI/2;
-wheel.position.set(x,.48,z);
-wheel.castShadow=true;
-car.add(wheel);
-wheels.push(wheel);
-}
-}
-
-// Lights
-const lampMat=new THREE.MeshStandardMaterial({
-color:0xffe9a4,emissive:0xffd36a,emissiveIntensity:1.5
-});
-for(const x of [-.85,.85]){
-makeBox(car,.4,.23,.08,0xffe7a5,x,1,-2.38);
-makeBox(car,.35,.2,.08,0xb91e20,x,1,-2.38);
-}
-
-car.position.set(5,0,0);
-scene.add(car);
-
-// VEHICLE STATE
-let driving=false;
-let carSpeed=0;
-let carYaw=0;
-const maxSpeed=42;
-const acceleration=22;
-const brakePower=38;
-
+// CONTROLS
 const keys={};
-let yaw=0;
-let pitch=-.12;
-let firstPerson=false;
+let driving=false,carSpeed=0,carYaw=0;
+let yaw=0,pitch=-.12,firstPerson=false;
+let trafficTimer=0,trafficGreen=true;
 
 addEventListener("keydown",e=>{
-const key=e.key.toLowerCase();
-keys[key]=true;
-if(key==="e"&&!e.repeat)toggleVehicle();
-if(key==="v"&&!e.repeat)toggleCamera();
-if(e.code==="Space")e.preventDefault();
+const k=e.key.toLowerCase();keys[k]=true;
+if(k==="e"&&!e.repeat)toggleVehicle();
+if(k==="v"&&!e.repeat)toggleCamera();
+});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+document.querySelectorAll("[data-key]").forEach(b=>{
+const k=b.dataset.key;
+b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>
+b.addEventListener(ev,()=>keys[k]=false));
 });
 
-addEventListener("keyup",e=>{
-keys[e.key.toLowerCase()]=false;
-});
+document.getElementById("enter").onclick=toggleVehicle;
+document.getElementById("mobileEnter").onclick=toggleVehicle;
 
-document.querySelectorAll("[data-key]").forEach(btn=>{
-const key=btn.dataset.key;
-btn.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys[key]=true;
-});
-["pointerup","pointerleave","pointercancel"].forEach(event=>{
-btn.addEventListener(event,()=>keys[key]=false);
-});
-});
-
-document.getElementById("mobileEnter").addEventListener("click",toggleVehicle);
-document.getElementById("enter").addEventListener("click",toggleVehicle);
-
-// CAMERA ROTATION
-let dragging=false,lastX=0,lastY=0;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
-if(e.pointerType==="mouse"){
-dragging=true;
-lastX=e.clientX;
-lastY=e.clientY;
-}
-});
-addEventListener("pointerup",()=>dragging=false);
-
-addEventListener("pointermove",e=>{
-if(!dragging)return;
-yaw-=(e.clientX-lastX)*.006;
-pitch=THREE.MathUtils.clamp(
-pitch-(e.clientY-lastY)*.004,-.65,.35
-);
-lastX=e.clientX;
-lastY=e.clientY;
-});
-
-// CAMERA MODE
-const viewButton=document.getElementById("view");
-function toggleCamera(){
-firstPerson=!firstPerson;
-viewButton.textContent=firstPerson?"THIRD PERSON":"FIRST PERSON";
-}
-viewButton.addEventListener("click",toggleCamera);
-
-// ENTER / EXIT
 function toggleVehicle(){
 if(!driving){
-const distance=player.position.distanceTo(car.position);
-if(distance>7){
-document.getElementById("info").innerHTML=
-"VEHICLE TOO FAR<br>Move closer to the car";
-return;
-}
-driving=true;
-player.visible=false;
-carSpeed=0;
-carYaw=car.rotation.y;
+if(player.position.distanceTo(car.position)>8)return;
+driving=true;player.visible=false;carSpeed=0;carYaw=car.rotation.y;
 }else{
-driving=false;
-player.visible=true;
-const right=new THREE.Vector3(2.5,0,0);
-right.applyAxisAngle(new THREE.Vector3(0,1,0),carYaw);
-player.position.copy(car.position).add(right);
-player.position.y=0;
+driving=false;player.visible=true;
+player.position.copy(car.position);
+player.position.x+=2.8;
 carSpeed=0;
 }
 }
 
-// PHYSICS
+function toggleCamera(){
+firstPerson=!firstPerson;
+document.getElementById("view").textContent=
+firstPerson?"THIRD PERSON":"FIRST PERSON";
+}
+document.getElementById("view").onclick=toggleCamera;
+
+let drag=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+if(e.pointerType==="mouse"){drag=true;lastX=e.clientX;lastY=e.clientY}
+});
+addEventListener("pointerup",()=>drag=false);
+addEventListener("pointermove",e=>{
+if(!drag)return;
+yaw-=(e.clientX-lastX)*.006;
+pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.004,-.65,.35);
+lastX=e.clientX;lastY=e.clientY;
+});
+
+// GAME LOOP
 const clock=new THREE.Clock();
 
 function animate(){
 requestAnimationFrame(animate);
 const dt=Math.min(clock.getDelta(),.04);
 
+// Traffic lights change
+trafficTimer+=dt;
+if(trafficTimer>8){trafficTimer=0;trafficGreen=!trafficGreen}
+lights.forEach(l=>{
+l.material.color.set(trafficGreen?0x16cc50:0xff2525);
+l.material.emissive.set(trafficGreen?0x16cc50:0xff2525);
+});
+
+// Traffic movement
+traffic.forEach(v=>{
+const r=v.route;
+let stopped=false;
+if(!trafficGreen){
+if(r.axis==="x"&&Math.abs(v.group.position.x)<20)stopped=true;
+if(r.axis==="z"&&Math.abs(v.group.position.z)<20)stopped=true;
+}
+if(!stopped){
+const amount=v.speed*dt*r.dir;
+if(r.axis==="x")v.group.position.x+=amount;
+else v.group.position.z+=amount;
+}
+if(r.axis==="x"&&Math.abs(v.group.position.x)>280){
+v.group.position.x=-280*r.dir;
+}
+if(r.axis==="z"&&Math.abs(v.group.position.z)>280){
+v.group.position.z=-280*r.dir;
+}
+v.wheels.forEach(w=>w.rotation.x+=v.speed*dt*1.5);
+});
+
+// Player driving
 if(driving){
-// ACCELERATION
-if(keys.w||keys.arrowup){
-carSpeed+=acceleration*dt;
-}
-if(keys.s||keys.arrowdown){
-if(carSpeed>1)carSpeed-=brakePower*dt;
-else carSpeed-=acceleration*.65*dt;
-}
-if(!keys.w&&!keys.s&&!keys.arrowup&&!keys.arrowdown){
-carSpeed*=Math.pow(.985,dt*60);
-}
-if(keys[" "])carSpeed*=.92;
+if(keys.w)carSpeed+=22*dt;
+if(keys.s)carSpeed-=30*dt;
+if(!keys.w&&!keys.s)carSpeed*=Math.pow(.985,dt*60);
+carSpeed=THREE.MathUtils.clamp(carSpeed,-15,keys.shift?54:42);
 
-carSpeed=THREE.MathUtils.clamp(
-carSpeed,-15,keys.shift?maxSpeed+12:maxSpeed
-);
-
-// STEERING
-if(Math.abs(carSpeed)>.5){
-const steering=(keys.a||keys.arrowleft?-1:0)+
-(keys.d||keys.arrowright?1:0);
-carYaw-=steering*dt*1.7*Math.sign(carSpeed)*
-Math.min(Math.abs(carSpeed)/8,1);
+if(Math.abs(carSpeed)>1){
+const steer=(keys.a?-1:0)+(keys.d?1:0);
+carYaw-=steer*dt*1.7*Math.sign(carSpeed);
 }
-
 car.rotation.y=carYaw;
-
-const forward=new THREE.Vector3(
-Math.sin(carYaw),0,-Math.cos(carYaw)
-);
+const forward=new THREE.Vector3(Math.sin(carYaw),0,-Math.cos(carYaw));
 car.position.addScaledVector(forward,carSpeed*dt);
-
 car.position.x=THREE.MathUtils.clamp(car.position.x,-310,310);
 car.position.z=THREE.MathUtils.clamp(car.position.z,-310,310);
-
-wheels.forEach(w=>w.rotation.x+=carSpeed*dt*1.5);
-
+own.wheels.forEach(w=>w.rotation.x+=carSpeed*dt*1.5);
 }else{
-// ON FOOT
-let forward=0,side=0;
-if(keys.w||keys.arrowup)forward++;
-if(keys.s||keys.arrowdown)forward--;
-if(keys.a||keys.arrowleft)side--;
-if(keys.d||keys.arrowright)side++;
-
-const direction=new THREE.Vector3(side,0,-forward);
-if(direction.length()>0){
-direction.normalize();
-direction.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-player.position.addScaledVector(
-direction,(keys.shift?17:8)*dt
-);
-player.rotation.y=Math.atan2(-direction.x,-direction.z);
-legs.children[0].rotation.x=Math.sin(clock.elapsedTime*10)*.6;
-legs.children[1].rotation.x=-Math.sin(clock.elapsedTime*10)*.6;
-}else{
-legs.children.forEach(l=>l.rotation.x=0);
+let f=(keys.w?1:0)-(keys.s?1:0);
+let s=(keys.d?1:0)-(keys.a?1:0);
+const dir=new THREE.Vector3(s,0,-f);
+if(dir.length()>0){
+dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+player.position.addScaledVector(dir,(keys.shift?17:8)*dt);
+player.rotation.y=Math.atan2(-dir.x,-dir.z);
 }
 }
 
-// CAMERA
+// Camera
 const target=driving?car.position:player.position;
-
-if(firstPerson){
-const eye=driving?
-new THREE.Vector3(0,2.1,-.1):
-new THREE.Vector3(0,2.05,0);
-
-const pos=eye.applyAxisAngle(
-new THREE.Vector3(0,1,0),
-driving?carYaw:yaw
-);
-camera.position.copy(target).add(pos);
-camera.rotation.order="YXZ";
-camera.rotation.set(pitch,driving?carYaw:yaw,0);
-}else{
 const rotation=driving?carYaw:yaw;
-const distance=driving?11:9;
-const height=driving?5:4.5;
-
+if(firstPerson){
+camera.position.set(target.x,target.y+2,target.z);
+camera.rotation.order="YXZ";
+camera.rotation.set(pitch,rotation,0);
+}else{
 camera.position.set(
-target.x+Math.sin(rotation)*distance,
-target.y+height,
-target.z+Math.cos(rotation)*distance
+target.x+Math.sin(rotation)*(driving?11:9),
+target.y+(driving?5:4.5),
+target.z+Math.cos(rotation)*(driving?11:9)
 );
 camera.lookAt(target.x,target.y+1.5,target.z);
 }
 
 // UI
-document.getElementById("speedBox").style.display=
-driving?"block":"none";
-
-document.getElementById("speed").textContent=
-Math.round(Math.abs(carSpeed)*3.6);
-
-document.getElementById("gear").textContent=
-carSpeed>1?"D • DRIVE":carSpeed< -1?"R • REVERSE":"P • STOP";
-
-document.getElementById("enter").textContent=
-driving?"EXIT VEHICLE [E]":"ENTER VEHICLE [E]";
-
-document.getElementById("info").innerHTML=driving?
-`MISSION: Explore Kigali<br>WORLD: RWANDA<br>MODE: DRIVING<br>SPEED: ${Math.round(Math.abs(carSpeed)*3.6)} KM/H`:
-`MISSION: Explore Kigali<br>WORLD: RWANDA<br>MODE: ON FOOT`;
+document.getElementById("speedBox").style.display=driving?"block":"none";
+document.getElementById("speed").textContent=Math.round(Math.abs(carSpeed)*3.6);
+document.getElementById("enter").textContent=driving?"EXIT VEHICLE [E]":"ENTER VEHICLE [E]";
+document.getElementById("info").innerHTML=
+`MISSION: Explore Kigali<br>MODE: ${driving?"DRIVING":"ON FOOT"}<br>TRAFFIC: ${traffic.length} VEHICLES`;
 
 renderer.render(scene,camera);
 }
-
 animate();
 
 addEventListener("resize",()=>{
