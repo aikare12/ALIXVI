@@ -7,28 +7,28 @@
 <title>ALIXVI | Rwanda Open World</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
+body{overflow:hidden;background:#87ceeb;font-family:Arial}
 canvas{display:block}
 #loading{
 position:fixed;inset:0;background:#101820;color:white;
 display:flex;align-items:center;justify-content:center;
-flex-direction:column;z-index:10;text-align:center
+flex-direction:column;z-index:10;text-align:center;padding:20px
 }
 #loading h1{font-size:42px;color:#d9ad50;letter-spacing:5px}
-#loading p{margin-top:15px;color:#ddd}
-#hud{position:fixed;top:20px;left:20px;color:white;
+#loading p{margin-top:14px}
+#error{color:#ff7777;margin-top:15px;max-width:90%;font-size:13px}
+#hud{position:fixed;top:18px;left:20px;color:white;
 text-shadow:2px 2px 4px black;z-index:2}
 #hud h2{color:#e6b84c;letter-spacing:3px}
 #controls{position:fixed;bottom:18px;left:20px;color:white;
 font-size:13px;text-shadow:1px 1px 3px black;z-index:2}
-#error{color:#ff7777;margin-top:15px;max-width:80%}
 </style>
 </head>
 <body>
 
 <div id="loading">
 <h1>ALIXVI</h1>
-<p>Loading Rwanda Open World...</p>
+<p id="status">Loading Rwanda Open World...</p>
 <div id="error"></div>
 </div>
 
@@ -47,92 +47,86 @@ SPACE = JUMP
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const loading = document.getElementById('loading');
+import { FBXLoader } from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/FBXLoader.js';
+
+const status = document.getElementById('status');
 const errorBox = document.getElementById('error');
+const loading = document.getElementById('loading');
 
 try {
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 100, 450);
+scene.fog = new THREE.Fog(0x87ceeb,100,450);
 
 const camera = new THREE.PerspectiveCamera(
-70, window.innerWidth/window.innerHeight, 0.1, 1000
+70,window.innerWidth/window.innerHeight,0.1,1000
 );
 
 const renderer = new THREE.WebGLRenderer({
 antialias:false,
 powerPreference:'low-power'
 });
-
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-renderer.shadowMap.enabled = false;
+renderer.shadowMap.enabled=false;
 document.body.appendChild(renderer.domElement);
 
-// LIGHTS
+// LIGHTING
 scene.add(new THREE.HemisphereLight(0xffffff,0x64745a,2));
 
 const sun = new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(80,120,60);
 scene.add(sun);
 
-// MATERIALS
-const green = new THREE.MeshLambertMaterial({color:0x4d9146});
-const roadMat = new THREE.MeshLambertMaterial({color:0x34383c});
-const lineMat = new THREE.MeshBasicMaterial({color:0xffffff});
-const playerMat = new THREE.MeshLambertMaterial({color:0x1769aa});
-
 // GROUND
 const ground = new THREE.Mesh(
 new THREE.PlaneGeometry(700,700),
-green
+new THREE.MeshLambertMaterial({color:0x4d9146})
 );
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-0.1;
 scene.add(ground);
 
 // ROADS
+const roadMat = new THREE.MeshLambertMaterial({color:0x34383c});
+const white = new THREE.MeshBasicMaterial({color:0xffffff});
+
 function road(x,z,w,d){
 const r=new THREE.Mesh(new THREE.BoxGeometry(w,0.15,d),roadMat);
 r.position.set(x,0,z);
 scene.add(r);
 }
+
 road(0,0,700,18);
 road(0,0,18,700);
 road(0,90,700,14);
 road(100,0,14,700);
 
-// ROAD MARKINGS
 for(let i=-320;i<320;i+=22){
-const a=new THREE.Mesh(new THREE.BoxGeometry(9,0.17,0.35),lineMat);
+const a=new THREE.Mesh(new THREE.BoxGeometry(9,0.17,0.35),white);
 a.position.set(i,0.09,0);
 scene.add(a);
 
-const b=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.17,9),lineMat);
+const b=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.17,9),white);
 b.position.set(0,0.09,i);
 scene.add(b);
 }
 
 // BUILDINGS
-const buildingColors=[
-0xd8c5a5,0xe7e0d2,0xc8b9a3,
-0xb9c9c9,0xd5d5d5,0xc9a78b
-];
+const colors=[0xd8c5a5,0xe7e0d2,0xc8b9a3,0xb9c9c9,0xd5d5d5];
 
 function building(x,z,w,h,d){
-const color=buildingColors[
-Math.floor(Math.random()*buildingColors.length)
-];
-
 const body=new THREE.Mesh(
 new THREE.BoxGeometry(w,h,d),
-new THREE.MeshLambertMaterial({color})
+new THREE.MeshLambertMaterial({
+color:colors[Math.floor(Math.random()*colors.length)]
+})
 );
 body.position.set(x,h/2,z);
 scene.add(body);
 
-// Roof
 const roof=new THREE.Mesh(
 new THREE.BoxGeometry(w+0.5,0.7,d+0.5),
 new THREE.MeshLambertMaterial({color:0x51453b})
@@ -140,16 +134,12 @@ new THREE.MeshLambertMaterial({color:0x51453b})
 roof.position.set(x,h+0.35,z);
 scene.add(roof);
 
-// Windows
-const windowMat=new THREE.MeshLambertMaterial({
-color:0x426b83
-});
+const windowMat=new THREE.MeshLambertMaterial({color:0x426b83});
 
 for(let y=2.5;y<h-1;y+=3){
 for(let wx=-w/2+2;wx<w/2-1;wx+=3){
 const win=new THREE.Mesh(
-new THREE.BoxGeometry(1.1,1.4,0.12),
-windowMat
+new THREE.BoxGeometry(1.1,1.4,0.12),windowMat
 );
 win.position.set(x+wx,y,z+d/2+0.07);
 scene.add(win);
@@ -157,14 +147,10 @@ scene.add(win);
 }
 }
 
-// CITY BLOCKS
 for(let x=-130;x<=180;x+=35){
 for(let z=-130;z<=180;z+=35){
-if(Math.abs(x)<20 || Math.abs(z)<20) continue;
-const w=12+Math.random()*8;
-const d=12+Math.random()*8;
-const h=8+Math.random()*22;
-building(x,z,w,h,d);
+if(Math.abs(x)<20||Math.abs(z)<20)continue;
+building(x,z,12+Math.random()*8,8+Math.random()*22,12+Math.random()*8);
 }
 }
 
@@ -188,75 +174,103 @@ scene.add(leaves);
 for(let i=0;i<80;i++){
 const x=(Math.random()-0.5)*500;
 const z=(Math.random()-0.5)*500;
-if(Math.abs(x)<18 || Math.abs(z)<18) continue;
+if(Math.abs(x)<18||Math.abs(z)<18)continue;
 tree(x,z);
 }
 
-// PLAYER
+// PLAYER CONTAINER
 const player=new THREE.Group();
 scene.add(player);
-
-const body=new THREE.Mesh(
-new THREE.CapsuleGeometry(0.65,1.1,4,8),
-playerMat
-);
-body.position.y=1.45;
-player.add(body);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(0.43,10,8),
-new THREE.MeshLambertMaterial({color:0x9c684a})
-);
-head.position.y=2.55;
-player.add(head);
-
 player.position.set(0,0,12);
 
-// CAMERA
 camera.position.set(0,7,23);
-camera.lookAt(player.position);
+
+// LOAD MIXAMO FBX
+const characterURL =
+'https://github.com/aikare12/ALIXVI/releases/download/v0.1/Standard.Walk3333333333333333333.fbx';
+
+const loader=new FBXLoader();
+
+status.textContent='Loading your Mixamo character...';
+
+loader.load(
+characterURL,
+
+function(model){
+
+// Reduce model size to a suitable game scale
+model.scale.setScalar(0.01);
+
+// Place character feet on the ground
+model.updateMatrixWorld(true);
+const bounds=new THREE.Box3().setFromObject(model);
+model.position.y-=bounds.min.y;
+
+// Add real character
+player.add(model);
+
+// Play animation included in the FBX
+let mixer=null;
+
+if(model.animations && model.animations.length>0){
+mixer=new THREE.AnimationMixer(model);
+const action=mixer.clipAction(model.animations[0]);
+action.play();
+}else{
+console.warn('No animation found inside this FBX.');
+}
+
+status.textContent='Character loaded! Starting ALIXVI...';
+
+loading.style.display='none';
 
 // INPUT
 const keys={};
+
 window.addEventListener('keydown',e=>{
 keys[e.key.toLowerCase()]=true;
-if(e.code==='Space') keys.space=true;
+if(e.code==='Space')keys.space=true;
 });
+
 window.addEventListener('keyup',e=>{
 keys[e.key.toLowerCase()]=false;
-if(e.code==='Space') keys.space=false;
+if(e.code==='Space')keys.space=false;
 });
 
 let velocityY=0;
 let onGround=true;
+const clock=new THREE.Clock();
 
 function animate(){
 requestAnimationFrame(animate);
 
+const delta=Math.min(clock.getDelta(),0.05);
+
+if(mixer)mixer.update(delta);
+
 let forward=0;
 let side=0;
 
-if(keys.w||keys.arrowup) forward=1;
-if(keys.s||keys.arrowdown) forward=-1;
-if(keys.a||keys.arrowleft) side=-1;
-if(keys.d||keys.arrowright) side=1;
+if(keys.w||keys.arrowup)forward=1;
+if(keys.s||keys.arrowdown)forward=-1;
+if(keys.a||keys.arrowleft)side=-1;
+if(keys.d||keys.arrowright)side=1;
 
-const moving=forward!==0||side!==0;
-const speed=keys.shift?0.30:0.16;
-
-if(moving){
+if(forward!==0||side!==0){
 const angle=Math.atan2(side,forward);
+const speed=keys.shift?12:5;
 player.rotation.y=angle;
-player.position.x+=Math.sin(angle)*speed;
-player.position.z-=Math.cos(angle)*speed;
+player.position.x+=Math.sin(angle)*speed*delta;
+player.position.z-=Math.cos(angle)*speed*delta;
 }
 
-if(keys.space && onGround){
-velocityY=0.23;
+if(keys.space&&onGround){
+velocityY=7;
 onGround=false;
 }
-velocityY-=0.012;
-player.position.y+=velocityY;
+
+velocityY-=18*delta;
+player.position.y+=velocityY*delta;
 
 if(player.position.y<0){
 player.position.y=0;
@@ -267,20 +281,40 @@ onGround=true;
 // CAMERA FOLLOW
 const targetCamera=new THREE.Vector3(
 player.position.x,
-player.position.y+6,
-player.position.z+12
+player.position.y+5,
+player.position.z+11
 );
+
 camera.position.lerp(targetCamera,0.08);
 
-const lookTarget=new THREE.Vector3(
+camera.lookAt(
 player.position.x,
 player.position.y+1.5,
 player.position.z
 );
-camera.lookAt(lookTarget);
 
 renderer.render(scene,camera);
 }
+
+animate();
+
+},
+
+function(xhr){
+if(xhr.total){
+const percent=Math.round(xhr.loaded/xhr.total*100);
+status.textContent='Loading Mixamo character: '+percent+'%';
+}
+},
+
+function(err){
+console.error(err);
+status.textContent='Character could not load.';
+errorBox.textContent=
+'Check FBX link, internet connection or GitHub download access. Details: '
++(err.message||'Loading error');
+}
+);
 
 window.addEventListener('resize',()=>{
 camera.aspect=window.innerWidth/window.innerHeight;
@@ -288,12 +322,10 @@ camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth,window.innerHeight);
 });
 
-loading.style.display='none';
-animate();
-
-} catch(err) {
-errorBox.textContent='ERROR: '+err.message;
+} catch(err){
 console.error(err);
+status.textContent='ALIXVI could not start.';
+errorBox.textContent=err.message;
 }
 </script>
 </body>
